@@ -17,6 +17,6 @@
     "vite": "^5.4.21"
   },
   "dependencies": {
-    "@fontsource-variable/newsreader": "^5.3.1"
+    "@fontsource-variable/stix-two-text": "^5.3.1"
   }
 }

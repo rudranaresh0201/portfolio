@@ -5,16 +5,14 @@
 </script>
 
 <article>
-  <a class="back" href="#/writing">All writing</a>
-  <h1>{title}</h1>
+  <h1 class="t">{title}</h1>
   <p class="date">{when}</p>
   <div class="body">{@render children()}</div>
 </article>
 
 <style>
-  article { max-width: 41rem; margin: 0 auto; }
-  .back { color: var(--soft); }
-  article h1 { font-size: clamp(1.9rem, 4vw, 2.7rem); max-width: none; margin-top: 28px; }
+  article { max-width: 46rem; margin: 0 auto; padding: 52px 20px 40px; }
+  .t { font-size: clamp(1.9rem, 4vw, 2.7rem);  }
   .date { margin-top: 16px; color: var(--soft); }
   .body { margin-top: 36px; line-height: 1.6; }
   .body :global(> * + *) { margin-top: 1.1em; }

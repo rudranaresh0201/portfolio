@@ -1,99 +1,75 @@
 <script>
-  import { tick } from 'svelte'
+  import { onMount, tick } from 'svelte'
   import { cubicInOut } from 'svelte/easing'
-  import Scene from './lib/Scene.svelte'
-  import Tabs from './lib/Tabs.svelte'
-  import Project from './lib/Project.svelte'
-  import Intro from './lib/Intro.svelte'
-  import Writing from './lib/Writing.svelte'
-  import Experience from './lib/Experience.svelte'
-  import Me from './lib/Me.svelte'
+  import Hero from './lib/Hero.svelte'
+  import Story from './lib/Story.svelte'
   import ComputerUse from './posts/ComputerUse.svelte'
   import Dreamdesk from './posts/Dreamdesk.svelte'
   import So101 from './posts/So101.svelte'
-  import { computer, robots } from './lib/projects.js'
 
-  const tabs = [
-    { href: '#/', label: 'Computer use', color: '#dd4b0c' },
-    { href: '#/robots', label: 'Robots', color: '#1d5fd0' },
-    { href: '#/writing', label: 'Writing', color: '#0b7f5c' },
-    { href: '#/experience', label: 'Experience', color: '#8338b0' },
-    { href: '#/me', label: 'Me', color: '#cf2457' },
-  ]
   const posts = { 'computer-use': ComputerUse, dreamdesk: Dreamdesk, so101: So101 }
+  const tabs = [['computer-use', 'Computer use'], ['robots', 'Robots'], ['writing', 'Writing'], ['experience', 'Experience'], ['me', 'Me']]
+  const quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+  const old = { work: 'experience', projects: 'computer-use' }   // addresses used by earlier versions
 
   function read() {
-    const path = location.hash.replace(/^#/, '') || '/'
-    const slug = path.match(/^\/blog\/([\w-]+)/)?.[1]
-    if (slug) return posts[slug] ? { key: path, tab: 2, post: posts[slug] } : { key: '/writing', tab: 2 }
-    if (path === '/work') return { key: '/experience', tab: 3 }   // address used by the old site
-    const i = tabs.findIndex((t) => t.href === '#' + path)
-    return { key: tabs[Math.max(0, i)].href.slice(1), tab: Math.max(0, i) }
+    const [, a, b] = location.hash.match(/^#\/?([\w-]+)?\/?([\w-]+)?/) ?? []
+    if (a === 'blog') return posts[b] ? { post: b } : { to: 'writing' }
+    return { to: old[a] ?? (tabs.some(([id]) => id === a) ? a : null) }
   }
-  let route = $state.raw(read())
-  $effect(() => document.documentElement.style.setProperty('--ball', tabs[route.tab].color))
-  let dir = 1, left = 0
-  const kept = {}
+  const first = read()
+  let post = $state(first.post ?? null), here = $state(first.post ? 'writing' : null)
+  let kept = 0
 
   async function change() {
-    const next = read()
-    if (next.key === route.key) return
-    dir = next.tab !== route.tab ? Math.sign(next.tab - route.tab) : next.post ? 1 : -1
-    left = scrollY
-    kept[route.key] = left
-    const back = !next.post && route.post ? kept[next.key] ?? 0 : 0
-    route = next
-    await tick()
-    scrollTo({ top: back, behavior: 'instant' })
+    const r = read(), was = post
+    if (r.post) { if (!was) kept = scrollY; post = r.post; here = 'writing'; await tick(); scrollTo({ top: 0, behavior: 'instant' }); return }
+    post = null; await tick()
+    const el = r.to && document.getElementById(r.to)
+    if (el) el.scrollIntoView({ behavior: was || quiet() ? 'instant' : 'smooth' })
+    else scrollTo({ top: was ? kept : 0, behavior: was || quiet() ? 'instant' : 'smooth' })
   }
-
-  const quiet = () => matchMedia('(prefers-reduced-motion: reduce)').matches
-  // The old page keeps its scroll position while it slides away.
-  function slide(node, { leaving = false }) {
-    const d = dir, y = leaving ? left : 0
-    if (quiet()) return { duration: 0 }
-    return {
-      duration: 520, easing: cubicInOut,
-      css: (t, u) => `transform: translate3d(${(leaving ? -d : d) * u * 100}vw, ${-y}px, 0)`,
-    }
+  // The underline follows the section you are reading.
+  function track() {
+    if (post) return
+    let now = null
+    for (const [id] of tabs) if (document.getElementById(id)?.getBoundingClientRect().top < innerHeight * 0.4) now = id
+    if (scrollY + innerHeight > document.documentElement.scrollHeight - 4) now = 'me'
+    here = now
   }
+  onMount(() => { if (first.to) setTimeout(() => document.getElementById(first.to)?.scrollIntoView({ behavior: 'instant' }), 60) })
+  const turn = (node, { from }) => ({ duration: quiet() ? 0 : 420, easing: cubicInOut, css: (t, u) => `opacity:${t}; transform: translateX(${from * u * 60}px)` })
 </script>
 
-<svelte:window onhashchange={change} />
+<svelte:window onhashchange={change} onscroll={track} />
 
-<Scene active={route.tab} tall={route.key === '/'} />
-<Tabs {tabs} active={route.tab} home={route.key === '/'} />
-
+{#if !post}<Hero />{/if}
+<header>
+  <div>
+    <a class="name" href="#/">Rudra Naresh</a>
+    <nav aria-label="Sections">{#each tabs as [id, label]}<a href="#/{id}" aria-current={here === id ? 'true' : undefined} onclick={() => location.hash === `#/${id}` && change()}>{label}</a>{/each}</nav>
+  </div>
+</header>
 <main>
-  {#key route.key}
-    <div class="panel" in:slide={{}} out:slide={{ leaving: true }}>
-      {#if route.post}
-        {@const Post = route.post}
-        <Post />
-      {:else if route.tab === 0}
-        <Intro />
-        <div class="projects">
-          {#each computer as p, i}<Project {p} color={tabs[i].color} />{/each}
-        </div>
-      {:else if route.tab === 1}
-        <h1>Robots, all in simulation so far</h1>
-        <div class="projects">
-          {#each robots as p, i}<Project {p} color={tabs[(i + 1) % 5].color} />{/each}
-        </div>
-      {:else if route.tab === 2}
-        <Writing />
-      {:else if route.tab === 3}
-        <Experience />
-      {:else}
-        <Me />
-      {/if}
-    </div>
-  {/key}
+  {#if post}
+    {@const Post = posts[post]}
+    {#key post}<div in:turn={{ from: 1 }}><Post /></div>{/key}
+  {:else}
+    <div in:turn={{ from: -1 }}><Story /></div>
+  {/if}
 </main>
+<footer><a href="mailto:rudranaresh2018@gmail.com">rudranaresh2018@gmail.com</a><span>Mumbai, 2026</span></footer>
 
 <style>
-  main { display: grid; overflow-x: clip; }
-  .panel { grid-area: 1 / 1; min-width: 0; width: 100%; max-width: var(--wide); margin: 0 auto; padding: clamp(28px, 4vw, 44px) var(--gutter) 110px; }
-  .panel :global(h1) { font-size: clamp(1.9rem, 3.6vw, 2.6rem); max-width: 22em; }
-  .projects { display: grid; gap: clamp(48px, 6vw, 68px); margin-top: clamp(36px, 5vw, 56px); }
+  header { position: sticky; top: 0; z-index: 5; background: #fff; border-bottom: 1px solid var(--line); }
+  header div { max-width: 1160px; margin: 0 auto; padding: 13px var(--pad) 11px; display: flex; justify-content: space-between; align-items: baseline; gap: 4px 30px; }
+  header a { text-decoration: none; color: var(--soft); white-space: nowrap; }
+  .name { color: var(--text); font-size: 1.25rem; font-weight: 550; }
+  nav { display: flex; gap: clamp(16px, 2.6vw, 32px); }
+  nav a { padding-bottom: 3px; background: linear-gradient(var(--hot), var(--hot)) 0 100% / 0 2px no-repeat; transition: background-size 0.4s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s; }
+  nav a:hover { color: var(--text); }
+  nav a[aria-current] { color: var(--text); background-size: 100% 2px; }
+  main { overflow-x: clip; }
+  footer { max-width: 1160px; margin: 110px auto 0; padding: 20px var(--pad) 44px; display: flex; justify-content: space-between; color: var(--soft); }
+  @media (max-width: 760px) { header div { display: block; } nav { gap: 6px; justify-content: space-between; font-size: 1.02rem; margin-top: 4px; } }
 </style>
