@@ -3,7 +3,6 @@
   import Strip from './Strip.svelte'
   import Part from './Part.svelte'
   import Clocks from './Clocks.svelte'
-  import Landing from './Landing.svelte'
   import Tests from './Tests.svelte'
   const gh = 'https://github.com/rudranaresh0201/'
 </script>
@@ -56,21 +55,6 @@
     ]} />
   </Part>
 
-  <Part title="rally" when="December 2026" links={[['Code', gh + 'rally']]}>
-    <p>I play table tennis, so this one was coming. Can an agent that only sees a web page play it with a robot? The agent looks at the page and clicks where it wants the ball to go. A fast controller, trained with RL, swings the arm.</p>
-    <p>It looked great, and the film came out great. Then I checked the logs. The agent had clicked the target it named 278 times out of 278, and only <b>8%</b> of the balls landed there. Shots fell about 35 cm short.</p>
-    <p>I went through the chain one part at a time. The plan asked for a 2 m/s swing, and the arm could only do 1.8. The robot was never able to reach those targets. So I moved them to where the arm can really put the ball, and now 93 to 99% land in the target.</p>
-    <Landing />
-    <p>One more check hurt a bit. midair won 71 to 79% of points against another model, but always aiming at one corner, with no agent at all, won just as often. A full match on the new targets is next.</p>
-    <Strip items={[
-      { v: 'shots/rally-low', r: 1.78, cap: 'the opening shot of the film' },
-      { v: 'shots/rally-end', r: 1.78, cap: 'over the shoulder, slowed down' },
-      { v: 'shots/rally-screen', r: 1.78, cap: 'a match, with midair’s own screen in the corner' },
-      { v: 'shots/rally-top', r: 1.78, cap: 'from above: rings are the targets' },
-    ]} h={205} />
-    <p class="small">All rally videos were filmed before I moved the targets.</p>
-  </Part>
-
   <Part title="From web pages to a robot arm" when="Ongoing">
     <p>Some small models are trained to use websites: look at the page, click, look again. If I put a robot arm behind a web page, does that practice help?</p>
     <p>The plan: take two versions of the same 2B model, one of them trained on the web first. Give both the same robot lessons, then test them on groceries, tasks and page layouts they have never seen. After that, let the better one keep learning by trial and error, with RL.</p>
@@ -106,17 +90,6 @@
     <Tests />
     <p>That’s 12 of the 35 tasks so far. To be fair to the paper: my code is told where the objects are, and its learned policies only see cameras.</p>
     <Strip items={[{ v: 'work/imbench', r: 1.33, cap: 'edge slide, bounce intercept and mass sort' }]} h={360} />
-  </Part>
-
-  <Part title="Teaching a humanoid my cricket shots" when="December 2026" links={[['Code', gh + 'cricket-g1']]}>
-    <p>I stood in my room with a plastic bat and filmed myself playing a pull, a straight drive and a cover drive. One model turned the video into 3D motion, another mapped my body onto a Unitree G1, and then PPO had to make it work with real physics.</p>
-    <p>First it only learned to copy me. Then I added a ball. At one point it found a wrist flick that scored well and looked nothing like cricket, so I closed that loophole.</p>
-    <p>Now one policy plays all three shots. It hit <b>all 128 test balls</b> on each one and never fell. The balls are slow, about 18 km/h, and it’s told exactly where the ball is.</p>
-    <Strip items={[
-      { v: 'shots/phone', r: 0.5625, cap: 'me, my room, my phone' },
-      { v: 'shots/g1-start', r: 1.33, cap: 'learning to copy: the green ghost is my motion' },
-      { v: 'work/cricket', r: 0.8, cap: 'the trained policy, rendered in Blender' },
-    ]} h={400} />
   </Part>
 
   <Part title="Steering a robot’s imagination" when="December 2026" links={[['Code', gh + 'rl-wams'], ['The LoRN paper', 'https://arxiv.org/abs/2611.23628']]}>
@@ -165,7 +138,7 @@
   <h2>Off the screen</h2>
   <p class="lead">I captain VJTI’s table tennis team, and we won gold at Enthusia 2026. I also bowl, play the piano, and eat a lot of dosa.</p>
   <Strip items={[
-    { v: 'me/tt', r: 1.6, cap: 'the other kind of rally' },
+    { v: 'me/tt', r: 1.6, cap: 'table tennis' },
     { i: 'me/medal.jpg', r: 0.8, cap: 'gold at Enthusia 2026' },
     { v: 'me/cricket', r: 0.8, cap: 'bowling in the park' },
     { i: 'me/dosa-1.jpg', r: 1, cap: 'cone dosas' },
