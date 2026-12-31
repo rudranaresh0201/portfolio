@@ -70,6 +70,12 @@
     ]} h={205} />
     <p class="small">All rally videos were filmed before I moved the targets.</p>
   </Part>
+
+  <Part title="From web pages to a robot arm" when="Ongoing">
+    <p>Some small models are trained to use websites: look at the page, click, look again. If I put a robot arm behind a web page, does that practice help?</p>
+    <p>The plan: take two versions of the same 2B model, one of them trained on the web first. Give both the same robot lessons, then test them on groceries, tasks and page layouts they have never seen. After that, let the better one keep learning by trial and error, with RL.</p>
+    <Strip items={[{ v: 'work/web2arm', r: 1.78, cap: 'the robot page. A script is clicking here, not a model yet' }]} h={400} />
+  </Part>
 </section>
 
 <section id="robots">
@@ -110,6 +116,16 @@
       { v: 'shots/phone', r: 0.5625, cap: 'me, my room, my phone' },
       { v: 'shots/g1-start', r: 1.33, cap: 'learning to copy: the green ghost is my motion' },
       { v: 'work/cricket', r: 0.8, cap: 'the trained policy, rendered in Blender' },
+    ]} h={400} />
+  </Part>
+
+  <Part title="Steering a robot’s imagination" when="December 2026" links={[['Code', gh + 'rl-wams'], ['The LoRN paper', 'https://arxiv.org/abs/2611.23628']]}>
+    <p>Some robot models imagine a short video of what happens next, together with the moves. They start from random noise and clean it up step by step. In a paper called LoRN, the big model stays frozen and a small RL network picks the noise it starts from. I tried a small version of that on free Kaggle GPUs.</p>
+    <p>There are three identical bowls, and the robot has to put the front one on the plate. On 100 new tables the model normally solves 34. With the noise picked by RL it solved <b>73</b>.</p>
+    <p>But does the network look at the table, or did it just find a lucky noise? I blindfolded it to check. In this training it dropped from 73 to 57. In an earlier one it made no difference, 61 both times. So I can’t say yet. It’s one task, and the code was written with Claude Code.</p>
+    <Strip items={[
+      { v: 'work/rl-wams', r: 0.8, cap: 'same table, two starting noises. The ring marks the right bowl' },
+      { i: 'work/rl-wams-diagram.jpg', r: 1.78, cap: 'only the small network learns' },
     ]} h={400} />
   </Part>
 
